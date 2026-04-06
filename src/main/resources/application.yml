@@ -1,9 +1,6 @@
-
 spring:
   application:
     name: orderService
-
-
 
   datasource:
     url: jdbc:postgresql://10.10.10.163:5432/postgres
@@ -13,32 +10,24 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: create
-
+      ddl-auto: update
 
   kafka:
     bootstrap-servers: localhost:9092
+
     consumer:
       group-id: order-service-group
       auto-offset-reset: earliest
+      enable-auto-commit: true
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: "*"
+        spring.json.value.default.type: com.example.orderservice.dto.OrderDTO
 
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 
 server:
   port: 9091
-
-resilience4j:
-  circuitbreaker:
-    instances:
-      paymentService:
-        slidingWindowSize: 5
-        failureRateThreshold: 50
-        waitDurationInOpenState: 5s
-
-logging:
-  level:
-    com.example.orderservice.client.PaymentClient: DEBUG
-    feign: DEBUG

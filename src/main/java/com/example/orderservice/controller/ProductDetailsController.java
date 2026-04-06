@@ -1,5 +1,6 @@
 package com.example.orderservice.controller;
 
+import com.example.orderservice.common.APIResponse;
 import com.example.orderservice.model.ProductDetails;
 import com.example.orderservice.service.ProductDetailsService;
 import org.springframework.http.HttpStatus;
@@ -19,11 +20,19 @@ public class ProductDetailsController {
     }
 
     @PostMapping("/save")
-    public ResponseEntity<ProductDetails> saveProduct(@RequestBody ProductDetails request) {
+    public APIResponse<ProductDetails> saveProduct(@RequestBody ProductDetails request) {
 
-        ProductDetails saved = service.saveProduct(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        try {
+            return service.saveProduct(request);
+        } catch (Exception e) {
+            APIResponse<ProductDetails> apiResponse = new APIResponse<>();
+            apiResponse.setStatus(500);
+            apiResponse.setMessage("Internal Server Error");
+            apiResponse.setData(null);
+            return apiResponse;
+        }
     }
+
 
     @GetMapping("/all")
     public ResponseEntity<List<ProductDetails>> getAllProducts() {
